@@ -552,13 +552,14 @@
       <button class="nav-item"         onclick="showTab('financiero')">      <span class="nav-icon">💰</span> Financiero</button>
       <button class="nav-item"         onclick="showTab('promo')">           <span class="nav-icon">📣</span> Promoción</button>
       <button class="nav-item"         onclick="showTab('correo')">          <span class="nav-icon">✉️</span> Correo</button>
-      <button class="nav-item"         onclick="showTab('wompi')">           <span class="nav-icon">💳</span> Wompi</button>
+      <button class="nav-item"         onclick="showTab('wompi')">           <span class="nav-icon">💳</span> Pasarela</button>
       <button class="nav-item"         onclick="showTab('transferencias')">  <span class="nav-icon">🏦</span> Transferencias</button>
       <button class="nav-item"         onclick="showTab('notif')">           <span class="nav-icon">📢</span> Notificaciones</button>
       <button class="nav-item"         onclick="showTab('dinamica')">        <span class="nav-icon">⚙️</span> Dinámica</button>
       <button class="nav-item"         onclick="showTab('ganador')">         <span class="nav-icon">🏆</span> Ganador</button>
       <button class="nav-item"         onclick="showTab('exportar')">        <span class="nav-icon">📥</span> Exportar</button>
       <button class="nav-item"         onclick="showTab('eventos')">         <span class="nav-icon">🗄️</span> Eventos</button>
+      <button class="nav-item" onclick="location.href='admin-servicio.html'"><span class="nav-icon">🛠️</span> Servicio técnico</button>
     </nav>
 
     <main class="main">
@@ -653,7 +654,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn active" id="filtro-todos"     onclick="setFiltroCompras('todos')">Todos</button>
-            <button class="btn"        id="filtro-pagado"    onclick="setFiltroCompras('pagado')">✅ Wompi</button>
+            <button class="btn"        id="filtro-pagado"    onclick="setFiltroCompras('pagado')">✅ Pasarela</button>
             <button class="btn"        id="filtro-transf"    onclick="setFiltroCompras('transferencia')">🏦 Transferencias</button>
             <button class="btn"        id="filtro-pendiente" onclick="setFiltroCompras('pendiente')">⏳ Pendientes</button>
           </div>
@@ -740,8 +741,8 @@
       <!-- WOMPI -->
       <div id="tab-wompi" class="section">
         <div class="section-header">
-          <h2>Pagos por Wompi</h2>
-          <p>Compras realizadas con tarjeta u otros métodos a través de la pasarela Wompi.</p>
+          <h2>Pagos por Pasarela</h2>
+          <p>Compras realizadas con tarjeta u otros métodos a través de la pasarela Pasarela.</p>
         </div>
         <div class="form-card" style="margin-bottom:16px">
           <div class="form-row" style="margin-bottom:0">
@@ -813,7 +814,7 @@
           <div class="metric-card">
             <div class="metric-label">Pagos incompletos +12h</div>
             <div class="metric-value" id="notif-inc-count">—</div>
-            <div class="metric-sub">Wompi sin pagar + transferencias</div>
+            <div class="metric-sub">Pasarela sin pagar + transferencias</div>
           </div>
           <div class="metric-card">
             <div class="metric-label">Transferencias pendientes +12h</div>
@@ -835,7 +836,7 @@
             </div>
           </div>
           <div class="btn-actions">
-            <button class="btn" onclick="verCorreoPreview('incompleto-wompi')">👁 Ver correo Wompi</button>
+            <button class="btn" onclick="verCorreoPreview('incompleto-wompi')">👁 Ver correo Pasarela</button>
             <button class="btn" onclick="verCorreoPreview('incompleto-transf')">👁 Ver correo Transferencia</button>
             <button class="btn btn-primary" onclick="enviarRecordatorioIncompletos()" id="btn-incompletos">💳 Enviar recordatorio de pago</button>
           </div>
@@ -903,7 +904,7 @@
       <div id="tab-financiero" class="section">
         <div class="section-header">
           <h2>💰 Resumen financiero</h2>
-          <p>Total recaudado por Wompi y transferencias aprobadas</p>
+          <p>Total recaudado por Pasarela y transferencias aprobadas</p>
         </div>
 
         <div id="fin-loading" class="state-loading"><div class="spin">⟳</div><br>Cargando...</div>
@@ -916,7 +917,7 @@
               <div class="metric-value" id="fin-total">—</div>
             </div>
             <div class="metric-card" style="border-left:3px solid var(--blue)">
-              <div class="metric-label">Wompi</div>
+              <div class="metric-label">Pasarela</div>
               <div class="metric-value" id="fin-wompi">—</div>
             </div>
             <div class="metric-card" style="border-left:3px solid var(--amber)">
@@ -1175,7 +1176,7 @@
     <button class="mobile-nav-btn" onclick="showTab('compras')"><span class="nav-icon">🧾</span>Compras</button>
     <button class="mobile-nav-btn" onclick="showTab('buscador')"><span class="nav-icon">🔍</span>Buscar</button>
     <button class="mobile-nav-btn" onclick="showTab('financiero')"><span class="nav-icon">💰</span>Finanzas</button>
-    <button class="mobile-nav-btn" onclick="showTab('wompi')"><span class="nav-icon">💳</span>Wompi</button>
+    <button class="mobile-nav-btn" onclick="showTab('wompi')"><span class="nav-icon">💳</span>Pasarela</button>
     <button class="mobile-nav-btn" onclick="showTab('transferencias')"><span class="nav-icon">🏦</span>Transf.</button>
     <button class="mobile-nav-btn" onclick="showTab('dinamica')"><span class="nav-icon">⚙️</span>Dinámica</button>
     <button class="mobile-nav-btn" onclick="showTab('ganador')"><span class="nav-icon">🏆</span>Ganador</button>
@@ -1183,6 +1184,7 @@
     <button class="mobile-nav-btn" onclick="showTab('notif')"><span class="nav-icon">📢</span>Notif.</button>
     <button class="mobile-nav-btn" onclick="showTab('exportar')"><span class="nav-icon">📥</span>Exportar</button>
     <button class="mobile-nav-btn" onclick="showTab('eventos')"><span class="nav-icon">🗄️</span>Eventos</button>
+    <button class="mobile-nav-btn" onclick="location.href='admin-servicio.html'"><span class="nav-icon">🛠️</span>Taller</button>
   </nav>
 </div>
 
@@ -1551,7 +1553,7 @@
   function renderCompraCard(c) {
     const fecha    = c.fecha ? new Date(c.fecha).toLocaleDateString('es-CO') : '—';
     let badge = '';
-    if (c.estado === 'pagado')                   badge = '<span class="badge badge-ok">✅ Wompi</span>';
+    if (c.estado === 'pagado')                   badge = '<span class="badge badge-ok">✅ Pasarela</span>';
     else if (c.estado === 'transferencia_aprobada')  badge = '<span class="badge badge-ok">✓ Transf.</span>';
     else if (c.estado === 'transferencia_pendiente') badge = '<span class="badge badge-pend">⏳ Pend. Transf.</span>';
     else if (c.estado === 'transferencia_rechazada') badge = '<span class="badge badge-err">✕ Rechazada</span>';
@@ -1713,7 +1715,7 @@
       const filtro = document.getElementById('wom-filtro').value;
       let lista = d.wompi || [];
       if (filtro !== 'todas') lista = lista.filter(w => w.estado === filtro);
-      if (!lista.length) { el.innerHTML = '<div class="state-empty">No hay pagos Wompi en esta categoría</div>'; return; }
+      if (!lista.length) { el.innerHTML = '<div class="state-empty">No hay pagos Pasarela en esta categoría</div>'; return; }
       const filas = lista.map(w => {
         const monto = '$' + (Number(w.monto) || 0).toLocaleString('es-CO');
         const fecha = w.fecha ? new Date(w.fecha).toLocaleString('es-CO') : '—';
@@ -1740,8 +1742,8 @@
           ${w.codigos?.length ? `<div style="margin-bottom:6px">${codsHtml}</div>` : ''}
         </div>`;
       }).join('');
-      el.innerHTML = `<p style="font-size:13px;color:var(--text2);margin-bottom:12px">${lista.length} pago(s) Wompi</p>${filas}`;
-    } catch (e) { el.innerHTML = '<div class="msg msg-err">Error cargando pagos Wompi</div>'; }
+      el.innerHTML = `<p style="font-size:13px;color:var(--text2);margin-bottom:12px">${lista.length} pago(s) Pasarela</p>${filas}`;
+    } catch (e) { el.innerHTML = '<div class="msg msg-err">Error cargando pagos Pasarela</div>'; }
   }
 
   // ── TRANSFERENCIAS ──────────────────────────────────────────────────────────
@@ -2261,8 +2263,8 @@
       html:()=>`<div style="font-family:Arial,sans-serif;background:#0f172a;padding:20px;color:#f1f5f9;"><div style="max-width:460px;margin:auto"><div style="background:linear-gradient(135deg,#92400e,#d97706);padding:18px 20px;border-radius:10px 10px 0 0;text-align:center;"><div style="font-size:36px;">⏰</div><h2 style="margin:6px 0 0;color:#fff;font-size:20px;">¿Olvidaste completar tu compra?</h2></div><div style="background:#1e293b;padding:22px;border-radius:0 0 10px 10px;"><p style="margin:0 0 14px;">Hola <strong>Juan Pérez</strong>,</p><p style="color:#cbd5e1;font-size:14px;line-height:1.7;">Registramos tu intención de pago por <strong>4 códigos</strong> por un valor de <strong style="color:#4ade80;">$15.000 COP</strong>, pero aún no hemos recibido tu transferencia.</p><div style="background:#0f172a;border-radius:10px;padding:14px 16px;margin:16px 0;border:1px solid #334155;"><p style="margin:0 0 8px;font-size:12px;color:#94a3b8;">Tu referencia de pago:</p><p style="margin:0;font-family:monospace;font-size:16px;font-weight:bold;color:#f59e0b;letter-spacing:1px;">TRF-1780080547626-6286</p></div><div style="text-align:center;margin:20px 0 8px;"><a href="#" style="display:inline-block;background:#25D366;color:white;text-decoration:none;padding:13px 28px;border-radius:10px;font-weight:bold;font-size:14px;">💬 Confirmar pago por WhatsApp</a></div></div></div></div>`
     },
     'incompleto-wompi': {
-      titulo:'💳 Correo — Pago Wompi no completado',
-      subtitulo:'Para clientes que iniciaron Wompi pero no terminaron',
+      titulo:'💳 Correo — Pago Pasarela no completado',
+      subtitulo:'Para clientes que iniciaron Pasarela pero no terminaron',
       asunto:'💳 Completa tu compra —  códigos te esperan',
       html:()=>`<div style="font-family:Arial,sans-serif;background:#0f172a;padding:20px;color:#f1f5f9;"><div style="max-width:460px;margin:auto"><div style="background:linear-gradient(135deg,#1e3a5f,#2563eb);padding:18px 20px;border-radius:10px 10px 0 0;text-align:center;"><div style="font-size:36px;">💳</div><h2 style="margin:6px 0 0;color:#fff;font-size:20px;">¡Tu compra está incompleta!</h2></div><div style="background:#1e293b;padding:22px;border-radius:0 0 10px 10px;"><p style="margin:0 0 14px;">Hola <strong>María García</strong>,</p><p style="color:#cbd5e1;font-size:14px;line-height:1.7;margin:0 0 14px;">Iniciaste una compra de <strong>4 códigos</strong> por <strong style="color:#4ade80;">$15.000 COP</strong> pero el pago no se completó.</p><div style="text-align:center;margin:16px 0;"><a href="#" style="display:inline-block;background:#2563eb;color:white;text-decoration:none;padding:13px 28px;border-radius:10px;font-weight:bold;font-size:14px;">🎟️ Volver a comprar</a></div></div></div></div>`
     },

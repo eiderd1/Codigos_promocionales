@@ -45,7 +45,7 @@ async function brevoEnviar({ para, asunto, html, nombrePara }) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// 1. NOTIFICACIÓN AL ADMIN — nueva compra (Wompi o transferencia)
+// 1. NOTIFICACIÓN AL ADMIN — nueva compra (Bold o transferencia)
 //    Llamar desde webhook.js y transferencias.js después de guardar la compra
 // ════════════════════════════════════════════════════════════════════════════
 async function enviarNotifAdmin({ tipo, nombre, correo, cedula, telefono, cantidad, referencia, monto }) {
@@ -55,7 +55,7 @@ async function enviarNotifAdmin({ tipo, nombre, correo, cedula, telefono, cantid
     return;
   }
 
-  const tipoLabel = tipo === 'transferencia' ? '🏦 Transferencia bancaria' : '💳 Pago Wompi';
+  const tipoLabel = tipo === 'transferencia' ? '🏦 Transferencia bancaria' : '💳 Pago Bold';
   const tipoColor = tipo === 'transferencia' ? '#f59e0b' : '#22c55e';
   const badge     = tipo === 'transferencia'
     ? '<span style="background:#f59e0b;color:#000;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold;">PENDIENTE VERIFICACIÓN</span>'
@@ -297,7 +297,7 @@ module.exports = { enviarNotifAdmin, recordatorioTransferencias, correoMasivo, r
 // ════════════════════════════════════════════════════════════════════════════
 // 4. RECORDATORIO A PAGOS INCOMPLETOS +12H
 //    Cubre dos casos:
-//      a) compras con estado 'pendiente'       → iniciaron Wompi pero no pagaron
+//      a) compras con estado 'pendiente'       → iniciaron Bold pero no pagaron
 //      b) compras con estado 'transferencia_pendiente' → ya cubierto en función 2,
 //         pero aquí se unifican ambos en un solo correo de "completa tu pago"
 //    Se activa desde el botón en el panel admin
@@ -344,7 +344,7 @@ async function recordatorioPagosIncompletos(supabase) {
     const msgWA = encodeURIComponent(
       esTransferencia
         ? `Hola, quiero confirmar mi transferencia. Ref: ${compra.referencia}`
-        : `Hola, tuve un problema al pagar con Wompi. Ref: ${compra.referencia}`
+        : `Hola, tuve un problema al pagar con Bold. Ref: ${compra.referencia}`
     );
 
     const instruccion = esTransferencia
@@ -375,7 +375,7 @@ async function recordatorioPagosIncompletos(supabase) {
         <div style="font-size:36px;">💳</div>
         <h2 style="margin:6px 0 0;color:#fff;font-size:20px;">¡Tu compra está incompleta!</h2>
         <p style="margin:6px 0 0;color:#93c5fd;font-size:13px;">
-          ${esTransferencia ? '🏦 Transferencia bancaria pendiente' : '⚡ Pago Wompi no completado'}
+          ${esTransferencia ? '🏦 Transferencia bancaria pendiente' : '⚡ Pago Bold no completado'}
         </p>
       </div>
       <div style="background:#1e293b;padding:22px;border-radius:0 0 10px 10px;">

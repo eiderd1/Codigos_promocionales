@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050A18">
+<title>Servicio técnico – EiderTech Soluciones</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="premium.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="EiderTech Soluciones"><img src="/imagenes/Logo.png" alt="EiderTech Soluciones"></a>
+    <nav class="topnav" aria-label="Principal">
+      <a href="/" class="nav-keep">Dinámicas</a>
+      <a href="#reparacion" class="nav-cta">Mi reparación</a>
+    </nav>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="page-narrow">
+    <h1 class="page-title">Mantenimiento de portátiles</h1>
+    <p class="page-lead">Crea tu orden y te avisamos por correo cada vez que tu equipo avance.</p>
+
+    <form class="consult-card svc-card" id="fOrden">
+      <div class="form-cols">
+        <div class="input-group"><label class="input-label" for="nombre">Nombre completo</label><input type="text" id="nombre" required maxlength="80" autocomplete="name"></div>
+        <div class="input-group"><label class="input-label" for="telefono">Teléfono o WhatsApp</label><input type="tel" id="telefono" required maxlength="30" autocomplete="tel"></div>
+        <div class="input-group"><label class="input-label" for="correo">Correo</label><input type="email" id="correo" required maxlength="120" autocomplete="email"></div>
+        <div class="input-group"><label class="input-label" for="equipo">Marca y modelo del portátil</label><input type="text" id="equipo" required maxlength="80" placeholder="Lenovo IdeaPad 3"></div>
+        <div class="input-group full-col"><label class="input-label" for="problema">¿Qué le pasa?</label><textarea id="problema" maxlength="1000" required></textarea></div>
+      </div>
+      <div class="habeas-data-box"><label class="habeas-data-label"><input type="checkbox" id="acepta" required>
+        <span>Autorizo a EiderTech Soluciones a usar mis datos para gestionar esta orden y avisarme sobre ella (Ley 1581 de 2012).</span></label></div>
+      <button class="btn btn-primary" type="submit" id="bCrear">Crear orden</button>
+      <p class="svc-msg" id="mCrear" role="status"></p>
+    </form>
+
+    <section class="svc-section" id="reparacion">
+      <h2>Mi reparación</h2>
+      <p class="page-lead">Escribe el número de orden y el correo con el que la creaste.</p>
+      <div class="consult-card svc-card">
+        <form id="fConsulta">
+          <div class="form-cols">
+        <div class="input-group"><label class="input-label" for="cNumero">Número de orden</label><input type="text" id="cNumero" required maxlength="12" placeholder="ET-XXXXXX"></div>
+        <div class="input-group"><label class="input-label" for="cCorreo">Correo</label><input type="email" id="cCorreo" required maxlength="120"></div>
+          </div>
+          <button class="btn btn-primary" type="submit">Ver estado</button>
+        </form>
+        <p class="svc-msg" id="mConsulta" role="status"></p>
+        <ol class="steps" id="pasos"></ol>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PASOS = [['creada','Orden creada'],['recibido','Recibido'],['en_mantenimiento','En mantenimiento'],['entrega','En entrega'],['entregado','Entregado']];
+
+async function api(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'No pudimos conectar. Intenta de nuevo.');
+  return d;
+}
+function mensaje(id, texto, error) { const m = $(id); m.textContent = texto; m.classList.toggle('err', !!error); }
+
+function pintar(o) {
+  const actual = PASOS.findIndex(p => p[0] === o.estado);
+  $('pasos').replaceChildren(...PASOS.map(([id, nombre], i) => {
+    const li = document.createElement('li');
+    if (i <= actual) li.className = 'done' + (i === actual ? ' now' : '');
+    if (i === actual) li.setAttribute('aria-current', 'step');
+    const t = document.createElement('strong'); t.textContent = nombre; li.append(t);
+    const h = i <= actual && [...o.historial].reverse().find(x => x.estado === id);
+    if (h) {
+      const s = document.createElement('small');
+      s.textContent = new Date(h.fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) + (h.nota ? ' — ' + h.nota : '');
+      li.append(s);
+    }
+    return li;
+  }));
+}
+
+async function consultar() {
+  $('pasos').replaceChildren();
+  mensaje('mConsulta', 'Buscando…');
+  try {
+    const o = await api('/api/servicio/consulta', { numero: $('cNumero').value, correo: $('cCorreo').value });
+    mensaje('mConsulta', `${o.numero} · ${o.equipo}`);
+    pintar(o);
+  } catch (e) { mensaje('mConsulta', e.message, true); }
+}
+$('fConsulta').addEventListener('submit', (e) => { e.preventDefault(); consultar(); });
+
+$('fOrden').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('bCrear').disabled = true;
+  mensaje('mCrear', 'Creando tu orden…');
+  try {
+    const datos = Object.fromEntries(['nombre','telefono','correo','equipo','problema'].map(k => [k, $(k).value]));
+    const d = await api('/api/servicio/ordenes', { ...datos, acepta: $('acepta').checked });
+    $('cNumero').value = d.numero; $('cCorreo').value = datos.correo;
+    $('fOrden').reset();
+    mensaje('mCrear', `Orden creada: ${d.numero}. ` + (d.correoEnviado ? 'Te la enviamos al correo.' : 'No pudimos enviar el correo, así que guarda este número.'));
+    consultar();
+  } catch (err) { mensaje('mCrear', err.message, true); }
+  $('bCrear').disabled = false;
+});
+
+const q = new URLSearchParams(location.search).get('orden');
+if (q) $('cNumero').value = q;
+</script>
+</body>
+</html>

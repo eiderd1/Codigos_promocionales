@@ -9,6 +9,7 @@ const { generarDoradosIniciales } = require('./services/dorados');
 const { cargarConfigInicial } = require('./services/configStore');
 
 const app = express();
+app.set('trust proxy', 1); // Render va detrás de un proxy: así el límite es por cliente
 
 console.log("🔥 Iniciando servidor...");
 
@@ -18,6 +19,13 @@ console.log("🔥 Iniciando servidor...");
 if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
   console.error("❌ Faltan variables de Supabase");
   process.exit(1);
+}
+
+if (process.env.BOLD_TEST_MODE === 'true') {
+  console.warn("⚠️ BOLD_TEST_MODE=true: el webhook acepta firmas con llave vacía. NUNCA usar en producción.");
+}
+for (const v of ['BOLD_IDENTITY_KEY', 'BOLD_SECRET_KEY', 'SITE_URL']) {
+  if (!process.env[v]) console.warn(`⚠️ Falta la variable ${v}`);
 }
 
 // ========================
@@ -30,7 +38,11 @@ app.use(
 );
 
 app.use(cors());
-app.use(express.json({ limit: '12mb' }));
+app.use(express.json({
+  limit: '12mb',
+  // La firma de Bold se calcula sobre el cuerpo original
+  verify: (req, res, buf) => { if (req.originalUrl.startsWith('/api/webhook-bold')) req.rawBody = buf; }
+}));
 app.use(express.urlencoded({ extended: true }));
 
 // 🔥 DESACTIVAR CACHE (CLAVE PARA RENDER)
@@ -44,6 +56,7 @@ app.use((req, res, next) => {
 // ========================
 // RUTAS API
 // ========================
+app.use('/api', require('./routes/servicio'));
 app.use('/api', require('./routes/crear-transaccion'));
 app.use('/api', require('./routes/estado'));
 app.use('/api', require('./routes/webhook'));
@@ -91,6 +104,11 @@ app.get(['/ganador', '/ganador.html'], (req, res) => {
   res.sendFile(path.join(frontendPath, 'ganador.html'), err => {
     if (err) console.error('❌ ganador.html no encontrado:', err.message);
   });
+});
+
+// Servicio técnico también en /mantenimiento
+app.get('/mantenimiento', (req, res) => {
+  res.sendFile(path.join(frontendPath, 'mantenimiento.html'));
 });
 
 // Todo lo demás → SPA index.html

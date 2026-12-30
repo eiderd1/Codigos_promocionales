@@ -147,8 +147,8 @@ h1.success { color: var(--ivory); }
 
 <script>
 const params   = new URLSearchParams(window.location.search);
-const status   = params.get('status') || params.get('transactionStatus') || '';
-const refParam = params.get('id') || params.get('reference') || params.get('ref') || '';
+const status   = params.get('bold-tx-status') || '';
+const refParam = params.get('bold-order-id') || '';
 
 if (refParam) {
   const refBox = document.getElementById('ref-box');
@@ -204,6 +204,7 @@ switch (status.toUpperCase()) {
     break;
 
   case 'PENDING':
+  case 'PROCESSING':
     estado('wait', 'pending');
     titulo.textContent = 'Pago en revisión';
     subtitulo.textContent = 'Tu banco está validando el pago.';

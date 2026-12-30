@@ -94,24 +94,24 @@ router.post('/crear-transaccion', async (req, res) => {
     const cantidadFinal = Math.min(cantidadNum, disponibles);
     const monto         = cantidadFinal * precioPorCodigo;
 
-    // ── Variables Wompi ───────────────────────────────────────
-    const PUBLIC_KEY = process.env.WOMPI_PUBLIC_KEY;
-    const INTEGRITY  = process.env.WOMPI_INTEGRITY_SECRET;
+    // ── Variables Bold ────────────────────────────────────────
+    const API_KEY = process.env.BOLD_IDENTITY_KEY;
+    const SECRET  = process.env.BOLD_SECRET_KEY;
 
-    if (!PUBLIC_KEY || !INTEGRITY) {
-      console.error("❌ Faltan variables de entorno WOMPI");
-      return res.status(500).json({ error: "Configurar WOMPI en .env" });
+    if (!API_KEY || !SECRET) {
+      console.error("❌ Faltan variables de entorno BOLD");
+      return res.status(500).json({ error: "Configurar BOLD en .env" });
     }
 
-    const referencia    = `ACC-${Date.now()}-${Math.floor(Math.random() * 9999)}`;
-    const amountInCents = monto * 100;
-    const currency      = "COP";
+    const referencia = `ACC-${Date.now()}-${crypto.randomInt(10000)}`;
+    const currency   = "COP";
 
-    const cadena = `${referencia}${amountInCents}${currency}${INTEGRITY}`;
-    const firma  = crypto.createHash('sha256').update(cadena).digest('hex');
+    // Bold recibe el monto en pesos (sin centavos)
+    const firma = crypto.createHash('sha256')
+      .update(`${referencia}${monto}${currency}${SECRET}`).digest('hex');
 
     // ── Guardar compra con estado "pendiente" ─────────────────
-    // El estado cambia a "pagado" solo cuando Wompi confirma en el webhook.
+    // El estado cambia a "pagado" solo cuando Bold confirma en el webhook.
     // Si el cliente abandona el pago, queda "pendiente" y nunca recibe códigos.
     const { error: errorCompra } = await supabase
       .from('compras')
@@ -135,24 +135,24 @@ router.post('/crear-transaccion', async (req, res) => {
 
     console.log(`💾 Compra pendiente: ${referencia} | ${cantidadFinal} códigos | $${monto.toLocaleString()}`);
 
-    const tx = {
-      amount_in_cents: amountInCents,
+    // Bold solo acepta URL de retorno con https
+    const sitio = (process.env.SITE_URL || '').replace(/\/+$/, '');
+    const checkout = {
+      orderId:            referencia,
+      amount:             String(monto),
       currency,
-      reference: referencia,
-      signature: { integrity: firma },
-      customer_data: {
-        full_name:    cliente.nombre,
-        email:        cliente.correo,
-        phone_number: cliente.telefono || ""
-      },
-      metadata: {
-        nombre:    cliente.nombre,
-        cedula:    cliente.cedula    || "",
-        direccion: cliente.direccion || "",
-        cantidad:  cantidadFinal,
-        monto:     monto,
-        correo:    cliente.correo
-      }
+      apiKey:             API_KEY,
+      integritySignature: firma,
+      description:        `${cantidadFinal} códigos EiderTech`,
+      customerData:       JSON.stringify({
+        email:          cliente.correo,
+        fullName:       cliente.nombre,
+        phone:          cliente.telefono || "",
+        dialCode:       "+57",
+        documentNumber: cliente.cedula || "",
+        documentType:   "CC"
+      }),
+      ...(sitio.startsWith('https://') && { redirectionUrl: `${sitio}/gracias.html` })
     };
 
     // El frontend usa 'ajustado' para mostrar aviso si se redujo la cantidad
@@ -160,8 +160,7 @@ router.post('/crear-transaccion', async (req, res) => {
     const promo = await getPromoActiva();
 
     res.json({
-      publicKey:          PUBLIC_KEY,
-      tx,
+      checkout,
       cantidadFinal,
       cantidadSolicitada: cantidadNum,
       montoTotal:         monto,

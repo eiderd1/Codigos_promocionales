@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="premium.css">
+<script src="https://checkout.bold.co/library/boldPaymentButton.js"></script>
 </head>
 
 <body>
@@ -79,7 +80,7 @@
       </div>
       <div class="trust-row">
         <span class="trust-item"><svg class="icon"><use href="#i-dice"/></svg>Códigos 100% aleatorios</span>
-        <span class="trust-item"><svg class="icon"><use href="#i-shield"/></svg>Pago protegido con Wompi</span>
+        <span class="trust-item"><svg class="icon"><use href="#i-shield"/></svg>Pago protegido con Bold</span>
       </div>
     </aside>
 
@@ -129,17 +130,17 @@
           <div class="habeas-data-body" id="habeasDataContent">
             Los datos que ingresas (nombre, cédula, teléfono, correo, dirección) se usan exclusivamente para
             procesar tu compra, generar tu factura, entregar tus códigos y contactarte si resultas ganador.
-            No se comparten con terceros distintos a nuestro procesador de pagos (Wompi) para efectos de la
+            No se comparten con terceros distintos a nuestro procesador de pagos (Bold) para efectos de la
             transacción. Puedes solicitar la eliminación de tus datos escribiendo a
             infoeidertechsoluciones@gmail.com una vez finalizada la dinámica.
           </div>
         </div>
 
         <button class="btn btn-primary" id="btnPagar">
-          <span class="btn-label" style="display:inline-flex;align-items:center;gap:10px"><svg class="icon"><use href="#i-lock"/></svg><span id="btnPagarTxt">Pagar con Wompi</span></span>
+          <span class="btn-label" style="display:inline-flex;align-items:center;gap:10px"><svg class="icon"><use href="#i-lock"/></svg><span id="btnPagarTxt">Pagar con Bold</span></span>
           <span class="btn-busy">Procesando…</span>
         </button>
-        <p class="pay-note"><svg class="icon"><use href="#i-shield"/></svg><span>Pago cifrado con <b>Wompi</b> · Tarjeta, PSE, Nequi y más</span></p>
+        <p class="pay-note"><svg class="icon"><use href="#i-shield"/></svg><span>Pago cifrado con <b>Bold</b> · Tarjeta, PSE, Nequi y más</span></p>
 
         <button class="btn btn-transfer" id="btnTransferencia" onclick="abrirModalTransferencia()">
           <svg class="icon"><use href="#i-bank"/></svg>Pagar por transferencia
@@ -162,7 +163,7 @@
     <div class="footer-text">
       <p>© 2026 EiderTech Soluciones. Todos los derechos reservados.</p>
       <p><a href="mailto:infoeidertechsoluciones@gmail.com">infoeidertechsoluciones@gmail.com</a></p>
-      <p>Pagos procesados con Wompi · Cifrado SSL · Facturación electrónica disponible</p>
+      <p>Pagos procesados con Bold · Cifrado SSL · Facturación electrónica disponible</p>
     </div>
   </div>
 </footer>
@@ -225,7 +226,7 @@ function bloquear(msg) {
     document.getElementById('resumenPrecioUnitario').textContent = fmt(precioCodigo);
     document.getElementById('resumenTotal').textContent = `${fmt(total)} COP`;
     document.getElementById('otPrize').textContent = cfg.premioTotal ? `${fmt(cfg.premioTotal)} COP` : 'el premio';
-    document.getElementById('btnPagarTxt').textContent = `Pagar ${fmt(total)} con Wompi`;
+    document.getElementById('btnPagarTxt').textContent = `Pagar ${fmt(total)} con Bold`;
     if (cfg.ventas_activas === false) bloquear('Las ventas están pausadas temporalmente. Vuelve pronto.');
   } catch (e) {
     bloquear('No fue posible cargar la dinámica actual. Intenta recargar la página.');
@@ -323,15 +324,12 @@ btnPagar.addEventListener("click", async () => {
       await new Promise(r => setTimeout(r, 2500));
     }
 
-    const params = new URLSearchParams({
-      "public-key":          data.publicKey,
-      "currency":            "COP",
-      "amount-in-cents":     data.tx.amount_in_cents,
-      "reference":           data.tx.reference,
-      "signature:integrity": data.tx.signature.integrity,
-      "redirect-url":        `${API_URL}/gracias.html`
-    });
-    window.location.href = `https://checkout.wompi.co/p/?${params.toString()}`;
+    if (!window.BoldCheckout) throw new Error("No cargó la pasarela de Bold. Recarga la página.");
+    new BoldCheckout(data.checkout).open();
+    casino.style.display = "none";
+    btnPagar.disabled = false;
+    btnPagar.classList.remove("loading");
+    procesandoPago = false;
 
   } catch (error) {
     console.error(error);

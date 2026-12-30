@@ -159,7 +159,7 @@ async function enviarCorreo(destino, codigos, premioDoradoOverride = null) {
 
           <!-- Sellos de confianza -->
           <div style="text-align:center;margin-bottom:24px;">
-            <span style="display:inline-block;background:#1f2937;color:#4ade80;font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid #22c55e;margin:3px;">✅ Pago verificado por Wompi</span>
+            <span style="display:inline-block;background:#1f2937;color:#4ade80;font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid #22c55e;margin:3px;">✅ Pago verificado por Bold</span>
             <span style="display:inline-block;background:#1f2937;color:#60a5fa;font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid #3b82f6;margin:3px;">🔒 Transacción segura</span>
             <span style="display:inline-block;background:#1f2937;color:#facc15;font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid #eab308;margin:3px;">🎰 Asignación aleatoria</span>
           </div>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050A18">
+<title>Taller – EiderTech Soluciones</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="premium.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="EiderTech Soluciones"><img src="/imagenes/Logo.png" alt="EiderTech Soluciones"></a>
+    <nav class="topnav" aria-label="Principal">
+      <a href="Admin.html">Panel admin</a>
+    </nav>
+  </div>
+</header>
+<main class="shell">
+  <div class="page-narrow">
+    <h1 class="page-title">Órdenes de taller</h1>
+    <form class="consult-card svc-card" id="fLogin">
+      <div class="input-group"><label class="input-label" for="clave">Clave de administrador</label><input type="password" id="clave" required></div>
+      <button class="btn btn-primary" type="submit">Entrar</button>
+    </form>
+    <p class="svc-msg" id="msg" role="status"></p>
+    <div id="lista"></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const ESTADOS = [['creada','Orden creada'],['recibido','Recibido'],['en_mantenimiento','En mantenimiento'],['entrega','En entrega'],['entregado','Entregado']];
+let token = sessionStorage.getItem('taller_token') || '';
+
+function mensaje(t, error) { $('msg').textContent = t; $('msg').classList.toggle('err', !!error); }
+async function api(url, body) {
+  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'x-admin-token': token }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Error del servidor');
+  return d;
+}
+function el(tag, texto, clase) { const n = document.createElement(tag); if (texto) n.textContent = texto; if (clase) n.className = clase; return n; }
+
+async function cargar() {
+  try {
+    const ordenes = await api('/api/admin/servicio');
+    sessionStorage.setItem('taller_token', token);
+    $('fLogin').hidden = true;
+    $('lista').replaceChildren(...ordenes.map(tarjeta));
+    if (!ordenes.length) mensaje('Todavía no hay órdenes. Aparecerán aquí cuando un cliente cree una.');
+  } catch (e) { mensaje(e.message, true); $('fLogin').hidden = false; }
+}
+
+function tarjeta(o) {
+  const c = el('article', '', 'consult-card svc-card svc-section');
+  const sel = el('select'); sel.setAttribute('aria-label', 'Nuevo estado');
+  ESTADOS.forEach(([v, t]) => sel.add(new Option(t, v)));
+  const i = ESTADOS.findIndex(e => e[0] === o.estado);
+  sel.value = ESTADOS[Math.min(i + 1, ESTADOS.length - 1)][0];
+  const nota = el('textarea'); nota.maxLength = 500; nota.placeholder = 'Nota para el cliente (opcional)';
+  const guardar = el('button', 'Cambiar estado y avisar', 'btn btn-primary');
+  const reenviar = el('button', 'Reenviar último correo', 'btn-reenviar');
+
+  guardar.onclick = async () => {
+    guardar.disabled = true;
+    try {
+      const d = await api(`/api/admin/servicio/${o.numero}/estado`, { estado: sel.value, nota: nota.value });
+      await cargar();
+      mensaje(d.correoEnviado ? `${o.numero} actualizada y cliente avisado.` : `${o.numero} actualizada, pero el correo falló. Usa "Reenviar último correo".`, !d.correoEnviado);
+    } catch (e) { mensaje(e.message, true); guardar.disabled = false; }
+    $('msg').scrollIntoView({ block: 'center' });
+  };
+  reenviar.onclick = async () => {
+    try {
+      const d = await api(`/api/admin/servicio/${o.numero}/reenviar`, {});
+      mensaje(d.correoEnviado ? 'Correo reenviado.' : 'El correo falló.', !d.correoEnviado);
+    } catch (e) { mensaje(e.message, true); }
+    $('msg').scrollIntoView({ block: 'center' });
+  };
+
+  c.append(el('h2', `${o.numero} · ${ESTADOS[i][1]}`), el('p', `${o.nombre} · ${o.telefono} · ${o.correo}`), el('p', `${o.equipo}: ${o.problema}`, 'page-lead'), sel, nota, guardar, reenviar);
+  return c;
+}
+
+$('fLogin').addEventListener('submit', (e) => { e.preventDefault(); token = $('clave').value.trim(); mensaje(''); cargar(); });
+if (token) cargar();
+</script>
+</body>
+</html>

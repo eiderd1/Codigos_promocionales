@@ -9,73 +9,63 @@ const { enviarNotifAdmin } = require('../services/notificaciones');
 const { emitir } = require('../services/sseNotif');
 const supabase = require('../config/supabase');
 
-function validarFirma(event) {
-  try {
-    const secret = process.env.WOMPI_EVENTS_SECRET;
-
-    if (!secret) {
-      console.error("❌ WOMPI_EVENTS_SECRET no configurado");
-      return false;
-    }
-
-    const checksum = event.signature?.checksum;
-    const properties = event.signature?.properties || [];
-    const timestamp = event.timestamp;
-
-    if (!checksum || !timestamp) {
-      console.log("⚠️ Firma o timestamp ausente");
-      return false;
-    }
-
-    const valores = properties.map(prop => {
-      const keys = prop.split('.');
-      let val = event.data;
-      for (const k of keys) val = val?.[k];
-      return val ?? '';
-    });
-
-    const cadena = [...valores, timestamp, secret].join('');
-
-    const firmaCalculada = crypto
-      .createHash('sha256')
-      .update(cadena)
-      .digest('hex');
-
-    console.log("🔐 Firma calculada:", firmaCalculada);
-    console.log("🔐 Firma recibida: ", checksum);
-    console.log("🔐 Coincide:", firmaCalculada === checksum);
-
-    return firmaCalculada === checksum;
-
-  } catch (error) {
-    console.error("❌ Error validando firma:", error);
+// Firma de Bold: HMAC-SHA256 (hex) del cuerpo original convertido a Base64.
+// En modo pruebas Bold firma con la llave vacía.
+function validarFirma(req) {
+  const pruebas = process.env.BOLD_TEST_MODE === 'true';
+  const secret = pruebas ? '' : process.env.BOLD_SECRET_KEY;
+  if (!pruebas && !secret) {
+    console.error("❌ BOLD_SECRET_KEY no configurada");
     return false;
   }
+  const firma = req.headers['x-bold-signature'];
+  if (!firma || !req.rawBody) return false;
+
+  const esperada = crypto.createHmac('sha256', secret)
+    .update(req.rawBody.toString('base64'))
+    .digest('hex');
+  const a = Buffer.from(esperada);
+  const b = Buffer.from(String(firma));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function mezclar(array) {
   return [...array].sort(() => Math.random() - 0.5);
 }
 
-router.post('/webhook-wompi', async (req, res) => {
+router.post('/webhook-bold', async (req, res) => {
   try {
-    console.log("📩 Evento recibido");
-    if (!validarFirma(req.body)) {
+    console.log("📩 Evento Bold recibido");
+    if (!validarFirma(req)) {
       console.log("❌ Firma inválida");
-      return res.sendStatus(403);
+      return res.sendStatus(401);
     }
 
-    const evento = req.body?.data?.transaction;
-    if (!evento) return res.sendStatus(200);
-    if (evento.status !== "APPROVED") return res.sendStatus(200);
+    const { type, data } = req.body || {};
+    // Un rechazo solo marca compras aún pendientes. Si el cliente reintenta y
+    // Bold aprueba la misma referencia, el SALE_APPROVED la entrega igual.
+    if (type === 'SALE_REJECTED' && data?.metadata?.reference) {
+      const { error } = await supabase
+        .from('compras')
+        .update({ estado: 'DECLINED' })
+        .eq('referencia', data.metadata.reference)
+        .eq('estado', 'pendiente');
+      if (error) {
+        console.error("❌ Error marcando compra rechazada:", error);
+        return res.sendStatus(500);
+      }
+      return res.sendStatus(200);
+    }
+    if (type !== 'SALE_APPROVED') return res.sendStatus(200);
 
-    const wompiId = evento.id;
-    const referencia = evento.reference;
-    if (!wompiId || !referencia) return res.sendStatus(200);
+    const pagoId     = data?.payment_id;
+    const referencia = data?.metadata?.reference;
+    if (!pagoId || !referencia) return res.sendStatus(200);
+    const wompiId = `BOLD-${pagoId}`; // se guarda en la columna wompi_id (ya es UNIQUE)
 
-    console.log("📦 TX:", { id: wompiId, ref: referencia, status: evento.status });
+    console.log("📦 TX:", { id: wompiId, ref: referencia, type });
 
-    // 🔒 Idempotencia: si Wompi reenvía el webhook, jamás se generan códigos otra vez.
+    // 🔒 Idempotencia: si Bold reenvía el webhook, jamás se generan códigos otra vez.
     const { data: existe, error: errorExiste } = await supabase
       .from('transacciones')
       .select('wompi_id, estado, referencia')
@@ -110,12 +100,10 @@ router.post('/webhook-wompi', async (req, res) => {
     }
 
     // Validar el importe real contra la compra creada por nuestro servidor.
-    if (Number(evento.amount_in_cents) !== Number(compra.monto) * 100 || evento.currency !== 'COP') {
+    const moneda = data.amount?.currency || 'COP';
+    if (Number(data.amount?.total) !== Number(compra.monto) || moneda !== 'COP') {
       console.error("❌ Importe/moneda no coincide", {
-        referencia,
-        wompi: evento.amount_in_cents,
-        esperado: Number(compra.monto) * 100,
-        moneda: evento.currency
+        referencia, bold: data.amount?.total, esperado: Number(compra.monto), moneda
       });
       return res.sendStatus(400);
     }
@@ -125,7 +113,7 @@ router.post('/webhook-wompi', async (req, res) => {
     const nombre = compra.nombre || "Cliente";
     const cedula = compra.cedula || "";
     const direccion = compra.direccion || "";
-    const telefono = compra.telefono || evento.customer_data?.phone_number || "";
+    const telefono = compra.telefono || "";
 
     // Registrar el evento ANTES de asignar códigos. La columna wompi_id debe
     // tener restricción UNIQUE en Supabase para que esto funcione como cerrojo.
@@ -149,6 +137,10 @@ router.post('/webhook-wompi', async (req, res) => {
 
     console.log("📋 Compra validada:", { cantidad, email, nombre, referencia });
 
+    // Bold exige respuesta en máximo 2 segundos: confirmamos ya (el pago quedó
+    // registrado) y la entrega de códigos sigue en segundo plano.
+    res.sendStatus(200);
+
     let codigos = [];
     try {
       codigos = await generarCodigos(cantidad, referencia, { nombre, email, telefono });
@@ -159,7 +151,7 @@ router.post('/webhook-wompi', async (req, res) => {
     if (!codigos || codigos.length !== cantidad) {
       await supabase.from('transacciones').update({ estado: 'ERROR_STOCK' }).eq('wompi_id', wompiId);
       console.log("❌ No se pudo asignar el lote completo:", referencia);
-      return res.sendStatus(200);
+      return;
     }
 
     // Completar la transacción y la compra solo después de tener todos los códigos.
@@ -169,7 +161,7 @@ router.post('/webhook-wompi', async (req, res) => {
       .eq('wompi_id', wompiId);
     if (errorTx) {
       console.error("❌ Error finalizando transacción:", errorTx);
-      return res.sendStatus(500);
+      return;
     }
 
     const codigoDorado = codigos.find(c => c.dorado);
@@ -183,7 +175,7 @@ router.post('/webhook-wompi', async (req, res) => {
 
     if (errorEstado) {
       console.error("⚠️ Error actualizando estado de compra:", errorEstado);
-      return res.sendStatus(500);
+      return;
     }
 
     // Los códigos ya quedaron reservados por generarCodigos(). Solo completamos
@@ -198,7 +190,7 @@ router.post('/webhook-wompi', async (req, res) => {
 
     try {
       await enviarNotifAdmin({
-        tipo: 'wompi', nombre, correo: email, cedula, telefono,
+        tipo: 'bold', nombre, correo: email, cedula, telefono,
         cantidad, referencia, monto: compra.monto
       });
     } catch (err) {
@@ -220,11 +212,10 @@ router.post('/webhook-wompi', async (req, res) => {
     }
 
     console.log("✅ ENTREGA COMPLETA:", referencia);
-    res.sendStatus(200);
 
   } catch (error) {
     console.error("💥 Error webhook:", error);
-    res.sendStatus(500);
+    if (!res.headersSent) res.sendStatus(500);
   }
 });
 module.exports = router;
