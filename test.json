@@ -1,0 +1,25 @@
+﻿{
+  "data": {
+    "transaction": {
+      "id": "TEST-BREVO-005",
+      "status": "APPROVED",
+      "reference": "ACC-BREVO-004",
+      "amount_in_cents": 150000,
+      "metadata": {},
+      "customer_data": {
+        "phone_number": "+573128523589"
+      }
+    }
+  },
+  "event": "transaction.updated",
+  "timestamp": 1777769241,
+  "signature": {
+    "checksum": "ignorado",
+    "properties": [
+      "transaction.id",
+      "transaction.status",
+      "transaction.amount_in_cents"
+    ]
+  },
+  "environment": "prod"
+}
