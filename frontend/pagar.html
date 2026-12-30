@@ -227,7 +227,7 @@ function bloquear(msg) {
     document.getElementById('resumenTotal').textContent = `${fmt(total)} COP`;
     document.getElementById('otPrize').textContent = cfg.premioTotal ? `${fmt(cfg.premioTotal)} COP` : 'el premio';
     document.getElementById('btnPagarTxt').textContent = `Pagar ${fmt(total)} con Bold`;
-    if (cfg.ventas_activas === false) bloquear('Las ventas están pausadas temporalmente. Vuelve pronto.');
+    if (cfg.ventas_activas === false) bloquear('Estamos en mantenimiento. Volveremos muy pronto. ¡Gracias por tu paciencia!');
   } catch (e) {
     bloquear('No fue posible cargar la dinámica actual. Intenta recargar la página.');
   }

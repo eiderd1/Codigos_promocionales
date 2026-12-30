@@ -17,7 +17,7 @@ router.post('/crear-transaccion', async (req, res) => {
     const ventasActivas = await leerClaveLive('ventas_activas', CONFIG.ventas_activas);
     if (!ventasActivas) {
       return res.status(403).json({
-        error: 'Las ventas están temporalmente pausadas. Intenta de nuevo más tarde.'
+        error: 'Estamos en mantenimiento. Volveremos muy pronto.'
       });
     }
 

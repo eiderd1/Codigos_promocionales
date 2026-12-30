@@ -73,7 +73,7 @@ router.post('/transferencia-registrar', async (req, res) => {
 
     const ventasActivas = await leerClaveLive('ventas_activas', CONFIG.ventas_activas);
     if (!ventasActivas) {
-      return res.status(400).json({ error: 'Las ventas están pausadas en este momento' });
+      return res.status(400).json({ error: 'Estamos en mantenimiento. Volveremos muy pronto.' });
     }
 
     if (!nombre || !correo || !cantidad) {

@@ -31,6 +31,7 @@
     <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
     <symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l4-12 8 8z"/><path d="M14 4l1 2M19 9l2 1M17 3v3"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
   </defs>
@@ -373,7 +374,7 @@ async function cargarConfig() {
       document.getElementById("resumenPedido").style.display = "none";
       const aviso = document.getElementById("avisoStock");
       aviso.style.display = "block";
-      aviso.innerHTML = "Las ventas están pausadas temporalmente. Vuelve pronto.";
+      aviso.innerHTML = "Estamos en mantenimiento. Volveremos muy pronto.";
       abrirModalEstado('pausado');
     }
 
@@ -670,9 +671,9 @@ function abrirModalEstado(tipo) {
   const titulo = document.getElementById('modalEstadoTitulo');
   const texto  = document.getElementById('modalEstadoTexto');
   if (tipo === 'pausado') {
-    icono.innerHTML = '<svg class="icon"><use href="#i-pause"/></svg>';
-    titulo.textContent = 'Ventas pausadas';
-    texto.textContent  = 'En este momento no estamos recibiendo nuevas compras. Vuelve a intentarlo más tarde.';
+    icono.innerHTML = '<svg class="icon"><use href="#i-sparkles"/></svg>';
+    titulo.textContent = 'Estamos en mantenimiento';
+    texto.textContent  = 'Estamos puliendo cada detalle para ofrecerte una experiencia aún mejor. Volveremos muy pronto. ¡Gracias por tu paciencia!';
   } else {
     icono.innerHTML = '<svg class="icon"><use href="#i-party"/></svg>';
     titulo.textContent = '¡Códigos agotados!';

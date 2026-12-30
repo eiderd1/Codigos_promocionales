@@ -582,6 +582,8 @@ a.btn { text-decoration: none; }
 .modal-estado-inner { max-width: 400px; text-align: center; padding: 40px 28px 28px; }
 .modal-estado-icono { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 20px; background: var(--gold-grad); color: #1A1204; display: grid; place-items: center; }
 .modal-estado-icono .icon { width: 30px; height: 30px; }
+.modal-estado-icono { animation: estado-brillo 2.4s ease-in-out infinite; }
+@keyframes estado-brillo { 0%, 100% { box-shadow: 0 0 0 0 rgba(228,191,107,.45); } 50% { box-shadow: 0 0 0 14px rgba(228,191,107,0); } }
 .modal-estado-titulo { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--ivory); margin-bottom: 8px; }
 .modal-estado-texto { font-size: .95rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 24px; }
 .modal-estado-btn { border: none; cursor: pointer; padding: 13px 36px; border-radius: 14px; background: var(--gold-grad); color: #1A1204; font-family: var(--font-body); font-weight: 800; font-size: 1rem; }
