@@ -550,6 +550,8 @@ a.btn { text-decoration: none; }
 }
 #modalTransferencia { z-index: 9800; }
 #modalEstado { z-index: 9900; }
+#modalEstado.sin-cierre .modal-close, #modalEstado.sin-cierre .modal-estado-btn { display: none; }
+#modalEstado.sin-cierre .modal-estado-texto { margin-bottom: 4px; }
 .modal-inner {
   position: relative; width: 100%; max-width: 440px; max-height: 92dvh; overflow-y: auto;
   background: linear-gradient(170deg, var(--navy-2), var(--ink-2));
@@ -735,3 +737,24 @@ a.btn { text-decoration: none; }
 .steps li.now::before { box-shadow: 0 0 0 5px rgba(228,191,107,.22); }
 .steps strong { display: block; }
 .steps small { display: block; font-size: .8rem; color: var(--text-dim); }
+
+/* ── Animación de mantenimiento ── */
+.modal-estado-icono[hidden], .modal-estado-obra[hidden] { display: none; }
+.modal-estado-obra { margin: -8px 0 18px; }
+.obra-svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto; }
+.obra-giro { animation: obra-giro 6s linear infinite; }
+.obra-contragiro { animation: obra-giro 3.6s linear infinite reverse; }
+.obra-martillo { animation: obra-golpe .9s ease-in-out infinite; }
+.obra-chispa { opacity: 0; animation: obra-chispa .9s linear infinite; }
+.obra-llave { animation: obra-ajuste 1.4s ease-in-out infinite; }
+.obra-linea { animation: obra-linea 1.8s ease-in-out infinite; }
+.obra-linea.l2 { animation-delay: .3s; }
+.obra-linea.l3 { animation-delay: .6s; }
+.obra-barra { height: 6px; max-width: 220px; margin: 10px auto 0; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.obra-barra span { display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--gold-grad); animation: obra-barra 1.8s ease-in-out infinite; }
+@keyframes obra-giro { to { transform: rotate(360deg); } }
+@keyframes obra-golpe { 0%, 100% { transform: rotate(-28deg); } 55% { transform: rotate(8deg); } 65% { transform: rotate(4deg); } }
+@keyframes obra-chispa { 0%, 50% { opacity: 0; } 55%, 70% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes obra-ajuste { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+@keyframes obra-linea { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes obra-barra { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }

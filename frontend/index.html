@@ -671,7 +671,17 @@ function abrirModalEstado(tipo) {
   const titulo = document.getElementById('modalEstadoTitulo');
   const texto  = document.getElementById('modalEstadoTexto');
   if (tipo === 'pausado') {
-    icono.innerHTML = '<svg class="icon"><use href="#i-sparkles"/></svg>';
+    icono.hidden = true;
+    document.getElementById('modalEstadoObra').hidden = false;
+    // Sin botones de cierre: solo desaparece cuando el admin reactiva el sitio
+    document.getElementById('modalEstado').classList.add('sin-cierre');
+    document.body.style.overflow = 'hidden';
+    setInterval(async () => {
+      try {
+        const r = await fetch('/api/config', { cache: 'no-store' });
+        if (r.ok && (await r.json()).ventas_activas !== false) window.location.reload();
+      } catch (e) {} // sin conexión: se reintenta en la siguiente vuelta
+    }, 10000);
     titulo.textContent = 'Estamos en mantenimiento';
     texto.textContent  = 'Estamos puliendo cada detalle para ofrecerte una experiencia aún mejor. Volveremos muy pronto. ¡Gracias por tu paciencia!';
   } else {
@@ -689,6 +699,43 @@ function abrirModalEstado(tipo) {
 <div id="modalEstado" role="dialog" aria-modal="true" aria-labelledby="modalEstadoTitulo">
   <div class="modal-inner modal-estado-inner">
     <button class="modal-close" onclick="cerrarModalEstado()" aria-label="Cerrar">✕</button>
+    <div class="modal-estado-obra" id="modalEstadoObra" hidden>
+      <svg class="obra-svg" viewBox="0 0 320 170" role="img" aria-label="Dos personas trabajando en el sitio">
+        <g class="obra-giro" style="transform-origin:160px 48px" fill="#E4BF6B"><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(0.0 160 48)"/><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(40.0 160 48)"/><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(80.0 160 48)"/><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(120.0 160 48)"/><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(160.0 160 48)"/><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(200.0 160 48)"/><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(240.0 160 48)"/><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(280.0 160 48)"/><rect x="156.2" y="16.0" width="7.5" height="11.2" rx="2" transform="rotate(320.0 160 48)"/><circle cx="160" cy="48" r="25"/><circle cx="160" cy="48" r="10.5" fill="#111D40"/></g>
+        <g class="obra-contragiro" style="transform-origin:203px 75px" fill="#B98A2E"><rect x="200.9" y="57.1" width="4.2" height="6.3" rx="2" transform="rotate(0.0 203 75)"/><rect x="200.9" y="57.1" width="4.2" height="6.3" rx="2" transform="rotate(51.4 203 75)"/><rect x="200.9" y="57.1" width="4.2" height="6.3" rx="2" transform="rotate(102.9 203 75)"/><rect x="200.9" y="57.1" width="4.2" height="6.3" rx="2" transform="rotate(154.3 203 75)"/><rect x="200.9" y="57.1" width="4.2" height="6.3" rx="2" transform="rotate(205.7 203 75)"/><rect x="200.9" y="57.1" width="4.2" height="6.3" rx="2" transform="rotate(257.1 203 75)"/><rect x="200.9" y="57.1" width="4.2" height="6.3" rx="2" transform="rotate(308.6 203 75)"/><circle cx="203" cy="75" r="14"/><circle cx="203" cy="75" r="5.9" fill="#111D40"/></g>
+        <rect x="118" y="100" width="84" height="48" rx="8" fill="#1B2B57" stroke="#E4BF6B" stroke-width="2"/>
+        <rect class="obra-linea" x="130" y="112" width="60" height="5" rx="2.5" fill="#F6DE9E"/>
+        <rect class="obra-linea l2" x="130" y="123" width="44" height="5" rx="2.5" fill="#8E9AB9"/>
+        <rect class="obra-linea l3" x="130" y="134" width="52" height="5" rx="2.5" fill="#8E9AB9"/>
+
+        <g stroke-linecap="round" fill="none">
+          <path d="M70 122L60 156M70 122L84 156" stroke="#33477F" stroke-width="10"/>
+          <path d="M70 90L70 122" stroke="#E07B3C" stroke-width="20"/>
+          <path d="M68 94L56 114" stroke="#E07B3C" stroke-width="8"/>
+          <g class="obra-martillo" style="transform-origin:74px 94px">
+            <path d="M74 94L98 100" stroke="#E07B3C" stroke-width="8"/>
+            <path d="M98 102L108 80" stroke="#C9CFE0" stroke-width="5"/>
+            <path d="M101 76L118 84" stroke="#F7F0DE" stroke-width="10"/>
+          </g>
+        </g>
+        <circle cx="70" cy="68" r="11" fill="#E9B58C"/><path d="M56 64a14 14 0 0 1 28 0z" fill="#F6C945"/><rect x="53" y="62" width="34" height="4" rx="2" fill="#F6C945"/>
+        <g class="obra-chispa" fill="#F6DE9E"><circle cx="117" cy="103" r="2.5"/><circle cx="108" cy="96" r="2"/><circle cx="115" cy="91" r="1.6"/></g>
+
+        <g stroke-linecap="round" fill="none">
+          <path d="M252 122L240 156M252 122L263 156" stroke="#33477F" stroke-width="10"/>
+          <path d="M252 90L252 122" stroke="#34B989" stroke-width="20"/>
+          <path d="M255 94L267 116" stroke="#34B989" stroke-width="8"/>
+          <g class="obra-llave" style="transform-origin:249px 96px">
+            <path d="M249 96L222 108" stroke="#34B989" stroke-width="8"/>
+            <path d="M222 108L207 118" stroke="#C9CFE0" stroke-width="6"/>
+            <circle cx="205" cy="120" r="6" stroke="#C9CFE0" stroke-width="4"/>
+          </g>
+        </g>
+        <circle cx="252" cy="68" r="11" fill="#E9B58C"/><path d="M238 64a14 14 0 0 1 28 0z" fill="#F6C945"/><rect x="235" y="62" width="34" height="4" rx="2" fill="#F6C945"/>
+        <path d="M22 158H298" stroke="#8E9AB9" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="obra-barra"><span></span></div>
+    </div>
     <div class="modal-estado-icono" id="modalEstadoIcono"><svg class="icon"><use href="#i-party"/></svg></div>
     <div class="modal-estado-titulo" id="modalEstadoTitulo">¡Códigos agotados!</div>
     <div class="modal-estado-texto" id="modalEstadoTexto">
